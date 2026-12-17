@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 
-echo [KIMERA] Detecting Python...
+echo [WORMAKH RASAN] Detecting Python...
 
 set "PYTHON_CMD="
 py -3.11 --version >nul 2>nul
@@ -64,7 +64,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo Starting KIMERA...
+echo Starting WORMAKH RASAN...
 echo Open http://127.0.0.1:8000 in your browser.
 echo Keep this window open while using the app.
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000

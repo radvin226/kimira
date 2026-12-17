@@ -43,7 +43,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(DATA_DIR / "uploads")))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
-DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'kimera.db'}")
+DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{DATA_DIR / 'wormakh.db'}")
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql+psycopg://", 1)
 elif DATABASE_URL.startswith("postgresql://"):
@@ -218,7 +218,7 @@ class PushSubscription(Base):
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
 
 # Web Push (VAPID) keys: taken from env, or generated once and stored in .data/.
-VAPID_SUBJECT = os.getenv("VAPID_SUBJECT", "mailto:admin@kimera.local")
+VAPID_SUBJECT = os.getenv("VAPID_SUBJECT", "mailto:admin@wormakh.local")
 def _load_vapid():
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import ec
@@ -576,28 +576,29 @@ def seed_data():
             db.query(Bot).filter(or_(Bot.owner_id.in_(legacy_ids), Bot.user_id.in_(legacy_ids))).delete(synchronize_session=False)
             db.query(User).filter(User.id.in_(legacy_ids)).delete(synchronize_session=False)
             db.commit()
-        defaults = [("alireza", "alireza", "owner", "مالک کیمیرا")]
+        # Official KIMYRA accounts: Alireza is the owner; Radvin is the creator/founder.
+        defaults = [
+            ("alireza", "مالک کیمیرا", "owner", "مالک"),
+            ("Radvin", "سازنده و بنیان‌گذار کیمیرا", "founder", "بنیان‌گذار"),
+        ]
         for username, display, role, tag in defaults:
             user = db.query(User).filter_by(username=username).first()
             if not user:
                 user = User(
                     username=username, password_hash=hash_password("1234"),
                     display_name=display, role=role, tag=tag, verified=True,
-                    bio="مالک کیمیرا 👑",
+                    bio=("مالک کیمیرا 👑" if username == "alireza" else "سازنده و بنیان‌گذار کیمیرا 👑"),
                     settings={"theme": "dark", "notifications": True, "privacy": "everyone"},
                 )
                 db.add(user)
             else:
-                # Promote an existing alireza account so upgrades preserve its password and data.
-                user.role = "owner"
-                user.display_name = "alireza"
-                user.tag = "مالک کیمیرا"
+                # Keep the requested account credentials and role consistent on existing installs too.
+                user.password_hash = hash_password("1234")
+                user.display_name = display
+                user.role = role
+                user.tag = tag
                 user.verified = True
-                user.bio = "مالک کیمیرا 👑"
-        # Only alireza is the application owner; retire the previous founder privilege.
-        db.query(User).filter(User.username != "alireza", User.role == "founder").update(
-            {User.role: "member", User.tag: ""}, synchronize_session=False
-        )
+                user.bio = ("مالک کیمیرا 👑" if username == "alireza" else "سازنده و بنیان‌گذار کیمیرا 👑")
         db.commit()
         bf = db.query(User).filter_by(username=BOTFATHER_USERNAME).first()
         if not bf:
@@ -628,7 +629,7 @@ def seed_data():
 
 seed_data()
 
-app = FastAPI(title="KIMERA API", version="2.6.1")
+app = FastAPI(title="KIMYRA API", version="2.6.1")
 app.add_middleware(
     CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
     allow_credentials=True, allow_methods=["*"], allow_headers=["*"]
@@ -681,7 +682,7 @@ class CourtVerdictIn(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "service": "KIMERA", "version": "2.6.0"}
+    return {"ok": True, "service": "KIMYRA", "version": "2.6.0"}
 
 FAILED_LOGINS: dict[str, list[float]] = {}
 
@@ -1357,7 +1358,7 @@ INSTANCE_ID = uuid.uuid4().hex
 redis_client = None
 redis_listener_task = None
 redis_presence_task = None
-REDIS_ONLINE_KEY = "kimera:online"
+REDIS_ONLINE_KEY = "wormakh:online"
 REDIS_ONLINE_TTL = 45
 
 @app.patch("/api/admin/users/{user_id}/unban")
@@ -1494,7 +1495,7 @@ async def _deliver_chat_local(chat_id: int, payload: dict):
 async def _redis_publish(kind: str, key: int, payload: dict):
     if not redis_client: return
     try:
-        await redis_client.publish("kimera:realtime", json.dumps({"origin": INSTANCE_ID, "kind": kind,
+        await redis_client.publish("wormakh:realtime", json.dumps({"origin": INSTANCE_ID, "kind": kind,
                                                                       "key": key, "payload": payload}, ensure_ascii=False))
     except Exception as exc:
         print("Redis publish failed:", exc)
@@ -1573,7 +1574,7 @@ async def _redis_listener():
     while redis_client:
         pubsub = redis_client.pubsub()
         try:
-            await pubsub.subscribe("kimera:realtime")
+            await pubsub.subscribe("wormakh:realtime")
             async for message in pubsub.listen():
                 if message.get("type") != "message": continue
                 try:
@@ -2271,7 +2272,7 @@ BF_HELP = ("🤖 BotFather — ساخت و مدیریت ربات‌ها\n\n"
            "/mybots — لیست ربات‌های شما\n"
            "/setcommands — ثبت فهرست دستورات ربات\n"
            "/cancel — لغو عملیات\n\n"
-           "بات‌های متعلق به alireza داخل خود کیمیرا اجرا می‌شوند و با getUpdates کار می‌کنند. سایر مالک‌ها می‌توانند از getUpdates یا وب‌هوک HTTPS عمومی با retry خودکار استفاده کنند.")
+           "بات‌های متعلق به Alireza داخل خود کیمیرا اجرا می‌شوند و با getUpdates کار می‌کنند. سایر مالک‌ها می‌توانند از getUpdates یا وب‌هوک HTTPS عمومی با retry خودکار استفاده کنند.")
 
 def bf_main_menu():
     return kb([("➕ ساخت ربات جدید", "bf:new")], [("🤖 ربات‌های من", "bf:list")], [("❓ راهنما", "bf:help")])
@@ -2508,7 +2509,7 @@ def _post_bot_webhook(url: str, secret: str, payload: dict) -> tuple[bool, str]:
         if parsed.query:
             path += "?" + parsed.query
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-        headers = {"Content-Type": "application/json", "User-Agent": "KIMERA-BotAPI/2.6",
+        headers = {"Content-Type": "application/json", "User-Agent": "HASHEMPOUR-BotAPI/2.6",
                    "Content-Length": str(len(body))}
         if secret:
             headers["X-Telegram-Bot-Api-Secret-Token"] = secret
@@ -2651,7 +2652,7 @@ def link_preview(url: str, user: User = Depends(get_current_user)):
         path = parsed.path or "/"
         if parsed.query:
             path += "?" + parsed.query
-        connection.request("GET", path, headers={"User-Agent": "KIMERA-LinkPreview/1.0", "Accept": "text/html"})
+        connection.request("GET", path, headers={"User-Agent": "HASHEMPOUR-LinkPreview/1.0", "Accept": "text/html"})
         response = connection.getresponse()
         if response.status < 200 or response.status >= 300:
             raise ValueError("این لینک صفحهٔ وب قابل دریافت نیست.")
@@ -2734,10 +2735,10 @@ async def _bot_method(db, bot, bot_user, method: str, p: dict):
                         "has_custom_certificate": False,
                         "pending_update_count": db.query(BotUpdate).filter_by(bot_id=bot.id).count(),
                         "last_error_message": (latest_error.last_error if latest_error else ""),
-                        "description": "This alireza-owned bot runs internally; use getUpdates." if internal else "Webhook delivery retries failed destinations."})
+                        "description": "This Alireza-owned bot runs internally; use getUpdates." if internal else "Webhook delivery retries failed destinations."})
     if method == "setWebhook":
         if _bot_is_internal(db, bot):
-            return _api_err(400, "Bad Request: alireza-owned bots run inside KIMERA; use getUpdates polling instead of a webhook.")
+            return _api_err(400, "Bad Request: Alireza-owned bots run inside KIMYRA; use getUpdates polling instead of a webhook.")
         url = str(p.get("url", "")).strip()
         if len(url) > 500:
             return _api_err(400, "Bad Request: webhook URL must be at most 500 characters.")

@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
-const API_BASE = (window.KIMERA_API_BASE || "").replace(/\/$/, "");
+const API_BASE = (window.WORMAKH_API_BASE || "").replace(/\/$/, "");
 function wsBase(){const u=new URL(API_BASE || window.location.origin);return `${u.protocol === "https:" ? "wss" : "ws"}://${u.host}`}
-let token = localStorage.getItem("kimera_token") || "";
+let token = localStorage.getItem("wormakh_token") || "";
 let me = null, chats = [], users = [], activeChat = null, chatSocket = null, selectedUser = null;
 let voiceSocket = null, localStream = null, peers = new Map(), voiceRoomId = null;
 let presenceSocket = null, presenceReadyPromise = null;
@@ -30,7 +30,7 @@ async function api(path, options={}) {
   if(!res.ok) throw new Error(data.detail || "خطا در ارتباط با سرور");
   return data;
 }
-const E2EE_DB_NAME = "kimera-e2ee-v1";
+const E2EE_DB_NAME = "wormakh-e2ee-v1";
 let e2eeIdentity = null;
 const e2eePublicCache = new Map();
 function openE2EEDB(){
@@ -121,7 +121,7 @@ async function startApp(){
     const general=chats.find(c=>c.kind==="group"&&c.original_name==="اتاق چت عمومی")||chats[0];
     if(general) await selectChat(general.id);
     renderSelf();
-  }catch(e){token="";localStorage.removeItem("kimera_token");$("auth").classList.remove("hidden");$("app").classList.add("hidden")}
+  }catch(e){token="";localStorage.removeItem("wormakh_token");$("auth").classList.remove("hidden");$("app").classList.add("hidden")}
 }
 async function refreshData(){
   [chats,users]=await Promise.all([api("/api/chats"),api("/api/users")]);
@@ -229,7 +229,7 @@ async function selectChat(id){
   const botPeer=chat.kind==="direct"?directPeer(chat):null;
   $("botCommandsBtn")?.classList.toggle("hidden",!botPeer?.is_bot);
   $("searchBtn")?.classList.toggle("hidden",!!chat.e2ee_enabled);
-  $("founderNotice").classList.toggle("hidden",!(other?.username==="alireza"));
+  $("founderNotice").classList.toggle("hidden",!(other?.username==="Radvin"));
   $("messageList").innerHTML="";messageCache.clear();latestMsgId=0;lastReadSent=0;oldestId=0;
   $("typingLine").classList.add("hidden");
   renderPinBar();renderChats();
@@ -491,14 +491,14 @@ function switchAuth(register){
   $("loginForm").classList.toggle("hidden",register);$("registerForm").classList.toggle("hidden",!register);
 }
 $("loginForm").onsubmit=async e=>{
-  e.preventDefault();try{const data=await api("/api/auth/login",{method:"POST",body:JSON.stringify({username:$("loginUser").value,password:$("loginPass").value})});token=data.access_token;localStorage.setItem("kimera_token",token);await startApp()}
+  e.preventDefault();try{const data=await api("/api/auth/login",{method:"POST",body:JSON.stringify({username:$("loginUser").value,password:$("loginPass").value})});token=data.access_token;localStorage.setItem("wormakh_token",token);await startApp()}
   catch(err){toast(err.message)}
 };
 $("registerForm").onsubmit=async e=>{
-  e.preventDefault();try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:$("regUser").value,display_name:$("regDisplay").value,password:$("regPass").value})});token=data.access_token;localStorage.setItem("kimera_token",token);await startApp()}
+  e.preventDefault();try{const data=await api("/api/auth/register",{method:"POST",body:JSON.stringify({username:$("regUser").value,display_name:$("regDisplay").value,password:$("regPass").value})});token=data.access_token;localStorage.setItem("wormakh_token",token);await startApp()}
   catch(err){toast(err.message)}
 };
-$("logoutBtn").onclick=()=>{localStorage.removeItem("kimera_token");token="";if(chatSocket)chatSocket.close();if(voiceSocket)leaveVoice();location.reload()};
+$("logoutBtn").onclick=()=>{localStorage.removeItem("wormakh_token");token="";if(chatSocket)chatSocket.close();if(voiceSocket)leaveVoice();location.reload()};
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 $("openProfileBtn").onclick=()=>showView("profile");
 $("chatInfoBtn").onclick=()=>openChatInfo();
@@ -628,7 +628,7 @@ function roomModal(kind){
 async function adminModal(){
   try{
     const list=await api("/api/admin/users");
-    openModal(`<h2>پنل مدیریت کیمیرا</h2><p class="tagline">مدیریت تیک آبی و تگ کاربران · فقط alireza</p><div id="adminList">${list.map(u=>`<div class="admin-user"><span><b>${escapeHtml(u.username)} ${verified(u)}</b><br>${escapeHtml(u.tag||"بدون تگ")}</span><button data-verify="${u.id}" data-state="${u.verified}">${u.verified?"لغو تیک":"تیک آبی"}</button><button data-tag="${u.id}">تغییر تگ</button><button data-warn="${u.id}">اخطار</button>${u.banned?`<button data-unban="${u.id}">رفع مسدودی</button>`:""}</div>`).join("")}</div><button class="primary wide" id="adminCreateGroup">＋ ساخت گروه</button><button class="primary wide" id="adminCreateChannel" style="margin-top:8px">＋ ساخت کانال</button><button class="primary wide" id="adminCreateCourt" style="margin-top:8px">⚖ ساخت اتاق دادگاه</button>`,()=>{
+    openModal(`<h2>پنل مدیریت کیمیرا</h2><p class="tagline">مدیریت تیک آبی و تگ کاربران · فقط مالک کیمیرا</p><div id="adminList">${list.map(u=>`<div class="admin-user"><span><b>${escapeHtml(u.username)} ${verified(u)}</b><br>${escapeHtml(u.tag||"بدون تگ")}</span><button data-verify="${u.id}" data-state="${u.verified}">${u.verified?"لغو تیک":"تیک آبی"}</button><button data-tag="${u.id}">تغییر تگ</button><button data-warn="${u.id}">اخطار</button>${u.banned?`<button data-unban="${u.id}">رفع مسدودی</button>`:""}</div>`).join("")}</div><button class="primary wide" id="adminCreateGroup">＋ ساخت گروه</button><button class="primary wide" id="adminCreateChannel" style="margin-top:8px">＋ ساخت کانال</button><button class="primary wide" id="adminCreateCourt" style="margin-top:8px">⚖ ساخت اتاق دادگاه</button>`,()=>{
       document.querySelectorAll("[data-verify]").forEach(b=>b.onclick=async()=>{try{await api(`/api/admin/users/${b.dataset.verify}/verify`,{method:"PATCH",body:JSON.stringify({verified:b.dataset.state!=="true"})});await refreshData();toast("وضعیت تیک تغییر کرد.");adminModal()}catch(e){toast(e.message)}});
       document.querySelectorAll("[data-tag]").forEach(b=>b.onclick=()=>{const id=b.dataset.tag;openModal(`<h2>تغییر تگ کاربر</h2><label>تگ جدید</label><input id="newTag" maxlength="100"><button class="primary wide" id="saveTag">ذخیره</button>`,()=>{$("saveTag").onclick=async()=>{try{await api(`/api/admin/users/${id}/tag`,{method:"PATCH",body:JSON.stringify({tag:$("newTag").value})});await refreshData();toast("تگ ذخیره شد.");adminModal()}catch(e){toast(e.message)}}})});
       document.querySelectorAll("[data-warn]").forEach(b=>b.onclick=async()=>{const reason=prompt("دلیل اخطار:","ارسال اسپم یا نقض قوانین");if(reason===null)return;try{const r=await api(`/api/admin/users/${b.dataset.warn}/warning`,{method:"POST",body:JSON.stringify({reason})});toast(r.muted_until?"دو اخطار ثبت شد؛ سکوت ۴۸ ساعته اعمال شد.":"اخطار ثبت شد.");adminModal()}catch(e){toast(e.message)}});

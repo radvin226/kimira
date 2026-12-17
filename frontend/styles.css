@@ -37,7 +37,7 @@ nav{padding-top:16px}.nav-item{border:0;background:transparent;width:100%;text-a
 
 .voice-nav.in-call{background:#063f35;border:1px solid #20a879;color:#8cffcb}
 
-/* KIMERA 2.2 feature pack */
+/* KIMYRA 2.2 feature pack */
 .mobile-back{display:none}
 .message-tools{display:flex;gap:12px;margin-top:5px}
 .message-tools button{border:0;background:transparent;color:#8dcfff;font-size:10px;padding:2px}
@@ -132,6 +132,6 @@ nav{padding-top:16px}.nav-item{border:0;background:transparent;width:100%;text-a
 .live-badge{display:block;font-size:10px}
 
 
-/* KIMERA 2.6 additions */
+/* WORMAKH 2.6 additions */
 .link-preview{display:flex;flex-direction:column;gap:5px;margin:9px 0;padding:10px 12px;border:1px solid #24415f;border-radius:12px;background:rgba(14,32,53,.72);color:inherit;text-decoration:none;max-width:440px}
 .link-preview b{font-size:13px;color:#d9ecff}.link-preview small{font-size:12px;color:#9eb5cb;line-height:1.55}.link-preview span{font-size:10px;color:#6da8db;direction:ltr;text-align:right}.msg-link{color:#74b8ff;text-decoration:underline;overflow-wrap:anywhere}.security-note{padding:10px 12px;border:1px solid #27765e;border-radius:10px;color:#bcebd7;background:rgba(19,95,67,.16);line-height:1.8}.bot-command-list{display:flex;flex-direction:column;gap:8px}.bot-command{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:right;padding:10px 12px;border:1px solid #24415f;border-radius:10px;background:#0d1b2b;color:#e8f4ff}.bot-command b{direction:ltr;color:#80bdff}.bot-command small{color:#9bb2c8}

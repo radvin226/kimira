@@ -1,4 +1,4 @@
-"""noconfig entry point for KIMERA."""
+"""noconfig entry point for KIMYRA."""
 import os
 import uvicorn
 

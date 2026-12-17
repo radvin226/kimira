@@ -1,4 +1,4 @@
-# KIMERA 2.3.0
+# KIMYRA 2.3.0
 
 ## Added
 - **Edit and delete messages.** Authors can edit their own messages (marked "ویرایش‌شده"). Authors and admins can delete; deleted messages show as "این پیام حذف شد" to everyone, live.

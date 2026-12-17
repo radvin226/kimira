@@ -1,4 +1,4 @@
-# KIMERA 2.2.0
+# KIMYRA 2.2.0
 
 ## Added
 - One-to-one audio/video call mode selection using WebRTC (camera permission is requested only for video calls).

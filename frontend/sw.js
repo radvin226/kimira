@@ -1,4 +1,4 @@
-const CACHE="kimera-shell-v2-6-1";
+const CACHE="hashempour-shell-v2-6-1";
 const FILES=["/","/styles.css","/app.js","/config.js","/manifest.webmanifest","/icon.svg"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -15,7 +15,7 @@ self.addEventListener("fetch",e=>{
 // Web Push: shows a notification even when the app/browser window is closed.
 self.addEventListener("push",e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(_){}
-  e.waitUntil(self.registration.showNotification(d.title||"کیمیرا",{body:d.body||"",icon:"/icon.svg",badge:"/icon.svg",tag:d.tag||"kimera",data:{url:d.url||"/"}}));
+  e.waitUntil(self.registration.showNotification(d.title||"کیمیرا",{body:d.body||"",icon:"/icon.svg",badge:"/icon.svg",tag:d.tag||"wormakh",data:{url:d.url||"/"}}));
 });
 self.addEventListener("notificationclick",e=>{
   e.notification.close();

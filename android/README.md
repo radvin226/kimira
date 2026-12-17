@@ -4,7 +4,7 @@
 
 1. Node.js LTS و Android Studio/SDK نصب کنید.
 2. ابتدا پیام‌رسان را روی سرور دارای HTTPS مستقر کنید.
-3. در `frontend/config.js` مقدار `window.KIMERA_API_BASE` را به آدرس HTTPS همان سرور تنظیم کنید. این کار برای نسخه APK ضروری است؛ آدرس خالی فقط برای وب هم‌مبدأ است.
+3. در `frontend/config.js` مقدار `window.WORMAKH_API_BASE` را به آدرس HTTPS همان سرور تنظیم کنید. این کار برای نسخه APK ضروری است؛ آدرس خالی فقط برای وب هم‌مبدأ است.
 4. در ریشه پروژه اجرا کنید:
 ```bash
 npm install

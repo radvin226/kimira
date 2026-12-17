@@ -4,7 +4,7 @@ COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir "psycopg[binary]==3.2.6"
 COPY backend ./backend
 COPY frontend ./frontend
-ENV DATABASE_URL=sqlite:////data/kimera.db
+ENV DATABASE_URL=sqlite:////data/wormakh.db
 ENV UPLOAD_DIR=/data/uploads
 RUN mkdir -p /data/uploads
 EXPOSE 8000

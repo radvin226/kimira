@@ -1,8 +1,8 @@
 {
-  "name": "kimera-messenger-desktop",
+  "name": "wormakh-rasan-desktop",
   "version": "2.2.0",
   "private": true,
-  "description": "KIMERA desktop shell",
+  "description": "KIMYRA desktop shell",
   "main": "main.js",
   "scripts": {
     "start": "electron ."
